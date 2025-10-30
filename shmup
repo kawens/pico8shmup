@@ -1,0 +1,395 @@
+pico-8 cartridge // http://www.pico-8.com
+version 43
+__lua__
+--init
+function _init()
+ continue=30
+
+ timer=100
+ cls()
+ p1()
+ mag()
+ bomb()
+ space() 
+ make_star()
+ shiptail() -- foguete da nave
+ score= 00000 
+ game_mode()
+ gm.mode="start"
+end
+
+function _update()
+ 
+ if gm.mode=="game" then
+  timer-=.01
+ end
+ 
+ moveship() 
+ tiro()
+ umag()
+ ufog() 
+ ubomb()
+ load_bomb()
+ umode()
+ u_over()
+end
+
+function _draw()
+ cls(0)
+ spr(2,p.x,p.y)
+-- spr()
+ dmag()
+ draw_star()
+ spr(p.fog,p.x,p.y+8.5) 
+ muzzle() 
+ dbomb()
+ print("score: "..score)
+ print(flr(timer),100,2)
+ dmode()
+ d_over()
+ p.vidas=2
+
+ vidas()
+ bombas()
+end
+-->8
+-- player
+
+function p1()
+
+ p={
+  x=64,
+  y=84,
+  dx=2,
+  dy=2,
+  sp=2,
+  vel=3,
+  fog=18,
+  vidas=5,
+  bombs=2,  
+-- outros atributos
+ }
+
+end
+
+function moveship()
+
+ if btn(0) then
+  p.x-=p.dx
+  if p.x<0 then p.x=0 end
+ end 
+ if btn(1) then
+  p.x+=p.dx
+  if p.x>120 then p.x=120 end
+ end 
+ if btn(2) then
+  p.y-=p.dy
+  if p.y<0 then p.y=0 end
+ end
+ if btn(3) then
+  p.y+=p.dy
+  if p.y>112 then p.y=112 end
+ end 
+end 
+
+-- propulsao por loop
+
+function ufog() 
+
+ p.fog+=rnd(5)
+ if p.fog>21.9 then
+  p.fog=18
+ end
+
+end
+
+function vidas()
+ if gm.mode=="game" then
+ for i=1,3 do
+  if p.vidas>=i then
+   spr(13,i*9-8,10)
+  else 
+   spr(14,i*9-8,10) 
+  end
+ end
+ end
+end
+
+function bombas()
+ if gm.mode=="game" then
+ p.bombs=1
+ for i=1,3 do
+  if p.bombs>=i then
+   spr(11,i*9-8,20)
+  else 
+   spr(12,i*9-8,20) 
+  end
+ end
+ end
+end
+-->8
+-- projeteis
+
+-- tiro normal (4)
+function mag()
+
+ pente={}
+
+end
+
+function umag()
+
+ for b in all(pente) do
+ 
+  b.y-=b.spd
+ 
+ end
+
+end
+
+function dmag()
+
+ for b in all(pente) do
+  
+  spr(b.sp,b.x,b.y)
+   if b.y<0 then 
+    del(pente,b) 
+   end
+  
+ end
+
+end
+
+function tiro()
+
+ if gm.mode=="game" and 
+  btnp(4) then
+   add(pente,{
+   x=p.x,
+   y=p.y,
+   sp=9, -- o projetil spr 9
+   spd=3,
+   })
+ end 
+end
+
+function muzzle() 
+ if btn(4) then
+  circfill(p.x+3,p.y-2,rnd(4,2),-10)
+ end
+
+end
+
+
+-- tipo bomba (5)
+function bomb()
+
+ c4={}
+
+end
+
+function ubomb()
+
+ for b in all(c4) do
+
+  b.y-=b.spd
+
+ end
+
+end
+
+function dbomb()
+
+ for b in all(c4) do
+  
+  b.timer+=1 
+  b.y-=b.spd
+  if b.timer>50 then
+   for i=1,1000 do
+    circfill(b.x+rnd(1),b.y+rnd(1),rnd(40,20),10)
+
+   end
+   del(c4,b)
+  end
+  
+  spr(b.sp,b.x,b.y)
+  
+ end
+
+end
+
+function load_bomb()
+
+ if gm.mode=="game" and btnp(5) then
+  add(c4,{
+  x=p.x,
+  y=p.y,
+  sp=11, -- bomba spr
+  spd=.5,
+  timer=0,
+  })
+ end 
+end
+
+
+-->8
+-- starfield
+
+function space()
+ 
+ stars={}
+
+end
+
+function make_star()
+
+ for s=1,125 do
+  add(stars, {
+   x=flr(rnd(128)),
+   y=flr(rnd(128)),
+   s=rnd(1.5)+.544,
+   col=7,
+  
+  })
+
+ end
+end
+
+function draw_star()
+ for s in all(stars) do 
+  pset(s.x,s.y,s.col)
+   s.y+=s.s  
+    if s.s<1.0 then 
+     s.col=-11
+    end 
+    if s.s>1.0 and s.s<2 then 
+     s.col=-10
+    end 
+   if s.y>127 and s.s<2 then
+    s.y=0
+   end
+ end
+
+ for s in all(stars) do 
+    if s.s>2 then
+     line(s.x,s.y+4,s.x,s.y-2,10)
+-- como fazer para x diferente?
+     if s.y>128 then
+      s.y=0
+      s.x+=rnd(128) 
+      if s.x>128 then
+       s.x=0+rnd(128)
+      end 
+     end 
+    end
+
+ end
+
+
+end
+
+
+-->8
+-- propulsao por table
+
+function shiptail() 
+
+ jet={}
+
+end
+
+function utail() 
+
+ for f=1,20 do 
+ 
+ 
+ end
+
+end
+
+function utail() 
+
+ for f=1,20 do 
+ 
+ 
+ end
+
+end
+
+-->8
+-- modes
+
+function game_mode()
+
+ gm={}
+ 
+end
+
+-- modo start
+
+function umode()
+
+ modo={
+ "start",
+ "game",
+ "game over",
+ "options",
+ 
+ }
+ 
+end 
+
+function dmode()
+
+ if gm.mode=="start" then
+  cls(1)
+  rrect(25,59,64,16,3,-11)
+  print("chaos revenge!",30,64,12)
+  print("press âŽ to start",20,84,8)
+  if btn(âŽ) then
+   gm.mode="game"
+  end 
+  
+ end
+ 
+end 
+
+-- modo game over
+
+function u_over()
+ if timer<0 then 
+  gm.mode="game over"
+ end 
+end 
+
+function d_over()
+  if gm.mode=="game over" then
+   timer=100
+
+   cls(8)
+   rrect(25,59,64,16,3,-11)
+   print("game over!!!",35,64,0)
+   print("press âŽ to restart...",20,84,9)
+   if btnp(4) then
+    cls()
+    gm.mode="start"
+   end
+  end
+end
+__gfx__
+000000000000000000055000000000000000000000000000000000000000000000000000000000000000000000aaaa0000666600000000000000000000000000
+00000000000000000005500000000000000000000000000000000000000000000000000000000000000000000a9999a006000060088008800880088000000000
+0070070000000000000550000000000000000000000000000000000000000000000000000009900000000000a998899a60000006888888888008800800000000
+0007700000000000006ddd000000000000000000000000000000000000000000000000000099990000000000a988889a60000006888888888000000800000000
+000770000000000050d7cd050000000000000000000000000000000000000000000000000998899000000000a988889a60000006888888888000000800000000
+007007000000000060cccc0d0000000000000000000000000000000000000000000000009998899900000000a998899a60000006088888800800008000000000
+0000000000000000666cc6d500000000000000000000000000000000000000000000000009988990000000000a9999a006000060008888000080080000000000
+0000000000000000d886d885000000000000000000000000000000000000000000000000009889000000000000aaaa0000666600000880000008800000000000
+00000000000000000888888000888800008888800088880000000000000000000000000000000000000000000000000000000000000000000000000000000000
+00000000000000008889988800999900009aa9000089980000000000000000000000000000000000000000000000000000000000000000000000000000000000
+000000000000000008999980009aa90000aaaa000099990000000000000000000000000000000000000000000000000000000000000000000000000000000000
+0000000000000000009aa90000aaaa00000aa0000099990000000000000000000000000000000000000000000000000000000000000000000000000000000000
+000000000000000000aaaa00000aa00000000000009aa90000000000000000000000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000aa0000000000000000000009aa90000000000000000000000000000000000000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000aaaa0000000000000000000000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000aa00000000000000000000000000000000000000000000000000000000000000000000000000000000000
